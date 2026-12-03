@@ -1,29 +1,44 @@
 ﻿using System.ComponentModel;
+using System.Globalization;
+using Microsoft.Extensions.Diagnostics.Tracing;
 
-int playerHP;
-int oppHP;
-int damage;
-string playerName;
-int oppNameRandomizer;
-string oppName;
-int hitRandomizer;
-int poisoned;
-int poisonRandomizer;
 bool gameRunning = true;       //variablen är satt till sant redan från början så att loopen körs en första gång
+
+Player player = new();
 
 while (gameRunning)      //hela spelet är i while loopen eftersom det ska kunna göras flera gånger om man vill starta om
 {
-    playerHP = 100;     //sätts till hundra i loopen så det sker även om man startar om
-    poisoned = 0;       //gör så att man inte börjar med att vara förgiftad även om man var det när man dog
+    Fight(player);
 
-    oppNameRandomizer = Random.Shared.Next(3);      //väljer ett slumpmässigt tal av 0, 1 eller 2 som nedan används för att välja motståndarens namn
+    Console.WriteLine("Press R to restart. Press any other key to end.");
 
-    if (oppNameRandomizer == 0)
+    //ReadKey läser det första tecknet man skriver (inget enter krävs)
+    //KeyChar gör om det till ett tecken
+    //ToString gör om det till en string
+    //ToUpper gör om det till versaler
+    if (Console.ReadKey().KeyChar.ToString().ToUpper() == "R")
+        gameRunning = true;
+    else
+        gameRunning = false;
+}
+
+static void Fight(Player player)
+{
+    int oppHP;
+    int damage;
+    string oppName;
+    int hitRandomizer;
+    int poisoned = 0;
+    int poisonRandomizer;
+
+    player.HP = 100;
+    
+     if (player.location == "witchhut")
     {
         oppName = "The evil witch Freya";
         oppHP = 80;
     }
-    else if (oppNameRandomizer == 1)
+    else if (player.location == "graveyard")
     {
         oppName = "The rotting zombie";
         oppHP = 100;
@@ -34,18 +49,10 @@ while (gameRunning)      //hela spelet är i while loopen eftersom det ska kunna
         oppHP = 120;
     }
 
-    Console.WriteLine("What is your name? Press enter to confirm.");
-    playerName = Console.ReadLine();
 
-    while (playerName.Length == 0 || playerName.Length >= 12)       //playerName.Length läser hur många tecken som finns i playerName och tesar om det är noll (ingen text) eller mer än 12 tecken
-    {
-        Console.WriteLine("Please input a name with a maximum of 12 characters.");
-        playerName = Console.ReadLine();        //man måste skriva ett namn och det får inte vara längre än 12 tecken, annars behöver man skriva ett nytt namn
-    }
+    Console.WriteLine($"Get ready for the battle of the ages: {player.name} vs {oppName}");
 
-    Console.WriteLine($"Get ready for the battle of the ages: {playerName} vs {oppName}");
-
-    while (playerHP > 0 && oppHP > 0)       //loopen fortsätter bara när båda är vid liv, d.v.s. när bådas HP är över noll
+    while (player.HP > 0 && oppHP > 0)       //loopen fortsätter bara när båda är vid liv, d.v.s. när bådas HP är över noll
     {
         Console.WriteLine("Press enter go continue.");
         Console.ReadLine();     //väntar på att spelaren vill gå vidare
@@ -67,7 +74,7 @@ while (gameRunning)      //hela spelet är i while loopen eftersom det ska kunna
                 Console.WriteLine("Critical hit!");
             }
             oppHP = oppHP - damage;
-            Console.WriteLine($"{playerName} deals {damage} damage to {oppName}.");
+            Console.WriteLine($"{player.name} deals {damage} damage to {oppName}.");
         }
 
         if (oppName == "The evil witch Freya")
@@ -114,46 +121,24 @@ while (gameRunning)      //hela spelet är i while loopen eftersom det ska kunna
         }
         else
         {
-            playerHP = playerHP - damage;
-            Console.WriteLine($"{oppName} deals {damage} damage to {playerName}.");
+            player.HP -= damage;
+            Console.WriteLine($"{oppName} deals {damage} damage to {player.name}.");
         }
 
         Console.WriteLine("");
 
-        playerHP = Math.Max(playerHP, 0);       //väljer det största talet av spelarens HP och 0, d.v.s. om HP är negativt blir den satt till 0
+        player.HP = Math.Max(player.HP, 0);       //väljer det största talet av spelarens HP och 0, d.v.s. om HP är negativt blir den satt till 0
         oppHP = Math.Max(oppHP, 0);
 
-        Console.Write($"{playerName} {playerHP} HP - ");        //använder Write istället för WriteLine så att nästa rad av koden forstätter skiva på samma rad i terminalen
-        Console.WriteLine($"{oppHP} HP {oppName}.");
+        Console.WriteLine($"{player.name} {player.HP} HP - {oppHP} HP {oppName}");
 
         Console.WriteLine("");
     }
 
-    if (playerHP <= 0 && oppHP <= 0)        //om båda har 0 HP blir det oavgjort
-    {
-        Console.WriteLine("Draw!");
-    }
-    else if (playerHP <= 0 && oppHP >= 0)
-    {
-        Console.WriteLine("Game over. You lost!");
-    }
-    else if (playerHP >= 0 && oppHP <= 0)
-    {
-        Console.WriteLine("YOU WIN!");
-    }
-
-    Console.WriteLine("Press R to restart. Press any other key to end.");
-
-    //ReadKey läser det första tecknet man skriver (inget enter krävs)
-    //KeyChar gör om det till ett tecken
-    //ToString gör om det till en string
-    //ToUpper gör om det till versaler
-    if (Console.ReadKey().KeyChar.ToString().ToUpper() == "R")
-    {
-        gameRunning = true;
-    }
-    else
-    {
-        gameRunning = false;
-    }
+    if (player.HP <= 0 && oppHP <= 0)        //om båda har 0 HP blir det oavgjort
+        Console.WriteLine($"You defeat {oppName}, but unfortunately you died too.");
+    else if (player.HP <= 0 && oppHP >= 0)
+        Console.WriteLine($"Game over. You were killed by {oppName}!");
+    else if (player.HP >= 0 && oppHP <= 0)
+        Console.WriteLine($"Congratulations! You killed {oppName}");
 }
