@@ -6,6 +6,8 @@ class Player
 
     public string Location;
 
+    public bool Poisoned;
+
     static string GetPlayerName()
     {
         Console.WriteLine("What is your name? Press enter to confirm.");

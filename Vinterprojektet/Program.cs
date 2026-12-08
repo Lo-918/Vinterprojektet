@@ -4,13 +4,28 @@ using Microsoft.Extensions.Diagnostics.Tracing;
 
 bool gameRunning = true;       //variablen är satt till sant redan från början så att loopen körs en första gång
 
-Player player = new();
-
-Witch witch = new();
 
 while (gameRunning)      //hela spelet är i while loopen eftersom det ska kunna göras flera gånger om man vill starta om
 {
-    Fight(player, witch);
+    Player player = new();
+    Witch witch = new();
+    Zombie zombie = new();
+    Spider spider = new();
+
+    player.Location = "witchhut";
+
+    if (player.Location == "witchhut")
+    {
+        Fight(player, witch);
+    }
+    else if (player.Location == "graveyard")
+    {
+        Fight(player, zombie);
+    }
+    else if (player.Location == "forest")
+    {
+        Fight(player, spider);
+    }
 
     Console.WriteLine("Press R to restart. Press any other key to end.");
 
@@ -26,35 +41,16 @@ while (gameRunning)      //hela spelet är i while loopen eftersom det ska kunna
 
 static void Fight(Player player, Enemy enemy)
 {
-    int oppHP;
     int damage;
-    string oppName;
     int hitRandomizer;
     int poisoned = 0;
     int poisonRandomizer;
 
     player.HP = 100;
-    
-     if (player.Location == "witchhut")
-    {
-        enemy.Name = "The evil witch Freya";
-        oppHP = 80;
-    }
-    else if (player.Location == "graveyard")
-    {
-        oppName = "The rotting zombie";
-        oppHP = 100;
-    }
-    else
-    {
-        oppName = "The huge tarantula";
-        oppHP = 120;
-    }
-
 
     Console.WriteLine($"Get ready for the battle of the ages: {player.Name} vs {enemy.Name}");
 
-    while (player.HP > 0 && oppHP > 0)       //loopen fortsätter bara när båda är vid liv, d.v.s. när bådas HP är över noll
+    while (player.HP > 0 && enemy.HP > 0)       //loopen fortsätter bara när båda är vid liv, d.v.s. när bådas HP är över noll
     {
         Console.WriteLine("Press enter go continue.");
         Console.ReadLine();     //väntar på att spelaren vill gå vidare
@@ -75,7 +71,7 @@ static void Fight(Player player, Enemy enemy)
                 damage = damage * 2;
                 Console.WriteLine("Critical hit!");
             }
-            oppHP = oppHP - damage;
+            enemy.HP -= damage;
             Console.WriteLine($"{player.Name} deals {damage} damage to {enemy.Name}.");
         }
 
@@ -90,7 +86,6 @@ static void Fight(Player player, Enemy enemy)
                 poisoned = poisoned + 4;        //poisoned lagrar hur många rundor till man ska vara förgiftad i, d.v.s. antalet rundor av förgiftning man har kvar plus 4
                 Console.WriteLine("You have been poisoned.");
             }
-
         }
         else if (enemy.Name == "The huge tarantula")
         {
@@ -130,17 +125,17 @@ static void Fight(Player player, Enemy enemy)
         Console.WriteLine("");
 
         player.HP = Math.Max(player.HP, 0);       //väljer det största talet av spelarens HP och 0, d.v.s. om HP är negativt blir den satt till 0
-        oppHP = Math.Max(oppHP, 0);
+        enemy.HP = Math.Max(enemy.HP, 0);
 
-        Console.WriteLine($"{player.Name} {player.HP} HP - {oppHP} HP {enemy.Name}");
+        Console.WriteLine($"{player.Name} {player.HP} HP - {enemy.HP} HP {enemy.Name}");
 
         Console.WriteLine("");
     }
 
-    if (player.HP <= 0 && oppHP <= 0)        //om båda har 0 HP blir det oavgjort
+    if (player.HP <= 0 && enemy.HP <= 0)        //om båda har 0 HP blir det oavgjort
         Console.WriteLine($"You defeat {enemy.Name}, but unfortunately you died too.");
-    else if (player.HP <= 0 && oppHP >= 0)
+    else if (player.HP <= 0 && enemy.HP >= 0)
         Console.WriteLine($"Game over. You were killed by {enemy.Name}!");
-    else if (player.HP >= 0 && oppHP <= 0)
+    else if (player.HP >= 0 && enemy.HP <= 0)
         Console.WriteLine($"Congratulations! You killed {enemy.Name}");
 }
