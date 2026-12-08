@@ -6,9 +6,11 @@ bool gameRunning = true;       //variablen är satt till sant redan från börja
 
 Player player = new();
 
+Witch witch = new();
+
 while (gameRunning)      //hela spelet är i while loopen eftersom det ska kunna göras flera gånger om man vill starta om
 {
-    Fight(player);
+    Fight(player, witch);
 
     Console.WriteLine("Press R to restart. Press any other key to end.");
 
@@ -22,7 +24,7 @@ while (gameRunning)      //hela spelet är i while loopen eftersom det ska kunna
         gameRunning = false;
 }
 
-static void Fight(Player player)
+static void Fight(Player player, Enemy enemy)
 {
     int oppHP;
     int damage;
@@ -33,12 +35,12 @@ static void Fight(Player player)
 
     player.HP = 100;
     
-     if (player.location == "witchhut")
+     if (player.Location == "witchhut")
     {
-        oppName = "The evil witch Freya";
+        enemy.Name = "The evil witch Freya";
         oppHP = 80;
     }
-    else if (player.location == "graveyard")
+    else if (player.Location == "graveyard")
     {
         oppName = "The rotting zombie";
         oppHP = 100;
@@ -50,7 +52,7 @@ static void Fight(Player player)
     }
 
 
-    Console.WriteLine($"Get ready for the battle of the ages: {player.name} vs {oppName}");
+    Console.WriteLine($"Get ready for the battle of the ages: {player.Name} vs {enemy.Name}");
 
     while (player.HP > 0 && oppHP > 0)       //loopen fortsätter bara när båda är vid liv, d.v.s. när bådas HP är över noll
     {
@@ -74,10 +76,10 @@ static void Fight(Player player)
                 Console.WriteLine("Critical hit!");
             }
             oppHP = oppHP - damage;
-            Console.WriteLine($"{player.name} deals {damage} damage to {oppName}.");
+            Console.WriteLine($"{player.Name} deals {damage} damage to {enemy.Name}.");
         }
 
-        if (oppName == "The evil witch Freya")
+        if (enemy.Name == "The evil witch Freya")
         {
             damage = Random.Shared.Next(5, 16);
             poisonRandomizer = Random.Shared.Next(6);       //det är 1/6 chans att bli förgiftad
@@ -90,7 +92,7 @@ static void Fight(Player player)
             }
 
         }
-        else if (oppName == "The huge tarantula")
+        else if (enemy.Name == "The huge tarantula")
         {
             damage = Random.Shared.Next(1, 6) * 2;
             poisonRandomizer = Random.Shared.Next(6);
@@ -117,12 +119,12 @@ static void Fight(Player player)
 
         if (hitRandomizer == 0)     //gör så att motstådaren har en chans att missa
         {
-            Console.WriteLine($"{oppName}'s attack missed.");
+            Console.WriteLine($"{enemy.Name}'s attack missed.");
         }
         else
         {
             player.HP -= damage;
-            Console.WriteLine($"{oppName} deals {damage} damage to {player.name}.");
+            Console.WriteLine($"{enemy.Name} deals {damage} damage to {player.Name}.");
         }
 
         Console.WriteLine("");
@@ -130,15 +132,15 @@ static void Fight(Player player)
         player.HP = Math.Max(player.HP, 0);       //väljer det största talet av spelarens HP och 0, d.v.s. om HP är negativt blir den satt till 0
         oppHP = Math.Max(oppHP, 0);
 
-        Console.WriteLine($"{player.name} {player.HP} HP - {oppHP} HP {oppName}");
+        Console.WriteLine($"{player.Name} {player.HP} HP - {oppHP} HP {enemy.Name}");
 
         Console.WriteLine("");
     }
 
     if (player.HP <= 0 && oppHP <= 0)        //om båda har 0 HP blir det oavgjort
-        Console.WriteLine($"You defeat {oppName}, but unfortunately you died too.");
+        Console.WriteLine($"You defeat {enemy.Name}, but unfortunately you died too.");
     else if (player.HP <= 0 && oppHP >= 0)
-        Console.WriteLine($"Game over. You were killed by {oppName}!");
+        Console.WriteLine($"Game over. You were killed by {enemy.Name}!");
     else if (player.HP >= 0 && oppHP <= 0)
-        Console.WriteLine($"Congratulations! You killed {oppName}");
+        Console.WriteLine($"Congratulations! You killed {enemy.Name}");
 }

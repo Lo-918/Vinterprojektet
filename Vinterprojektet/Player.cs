@@ -2,9 +2,9 @@ class Player
 {
     public int HP;
 
-    public string name = GetPlayerName();
+    public string Name = GetPlayerName();
 
-    public string location;
+    public string Location;
 
     static string GetPlayerName()
     {
