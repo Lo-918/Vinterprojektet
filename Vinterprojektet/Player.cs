@@ -1,14 +1,42 @@
-class Player
+class Player : Character
 {
-    public int HP;
-
-    public string Name = GetPlayerName();
-
     public string Location;
 
-    public bool Poisoned;
+    public int damage;
 
-    static string GetPlayerName()
+    public Player()
+    {
+        HP = 100;
+        Name = GetName();
+        MinDamage = 1;
+        MaxDamage = 11;
+        Chance = 4;
+    }
+
+    public override void Attack(Character attacker, Character victim)
+    {
+        int damage = Random.Shared.Next(attacker.MinDamage, attacker.MaxDamage);
+        int hitRandomizer = Random.Shared.Next(attacker.Chance);
+
+        if (hitRandomizer == attacker.Chance - 1)
+        {
+            Console.WriteLine($"{attacker.Name}'s attack missed.");
+        }
+        else if (hitRandomizer == 0)
+        {
+            Console.WriteLine("Critical hit!");
+            damage *= 2;
+            victim.HP -= damage;
+            Console.WriteLine($"{attacker.Name} deals {damage} damage to {victim.Name}.");
+        }
+        else
+        {
+            victim.HP -= damage;
+            Console.WriteLine($"{attacker.Name} deals {damage} damage to {victim.Name}.");
+        }
+    }
+
+    static private string GetName()
     {
         Console.WriteLine("What is your name? Press enter to confirm.");
         string name = Console.ReadLine();

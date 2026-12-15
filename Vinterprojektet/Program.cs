@@ -37,16 +37,13 @@ while (gameRunning)      //hela spelet är i while loopen eftersom det ska kunna
         gameRunning = true;
     else
         gameRunning = false;
+
+    Console.WriteLine("");
 }
 
-static void Fight(Player player, Enemy enemy)
+static void Fight(Player player, Character enemy)
 {
-    int damage;
-    int hitRandomizer;
     int poisoned = 0;
-    int poisonRandomizer;
-
-    player.HP = 100;
 
     Console.WriteLine($"Get ready for the battle of the ages: {player.Name} vs {enemy.Name}");
 
@@ -57,77 +54,36 @@ static void Fight(Player player, Enemy enemy)
 
         Console.WriteLine("~~~~~~~~~New round~~~~~~~~~");
 
-        damage = Random.Shared.Next(1, 11);
-        hitRandomizer = Random.Shared.Next(4);      //väljer ett slumpmässigt tal av 0, 1, 2 eller 3 för att det ska vara 25% chans för miss & 25% för crit. 1 & 2 gör inget speciellt
+        player.Attack(player, enemy);
 
-        if (hitRandomizer == 0)
-        {
-            Console.WriteLine("Your attack missed.");     //när man missar subraheras aldrig skadan från motståndarens HP
-        }
-        else
-        {
-            if (hitRandomizer == 3)
-            {
-                damage = damage * 2;
-                Console.WriteLine("Critical hit!");
-            }
-            enemy.HP -= damage;
-            Console.WriteLine($"{player.Name} deals {damage} damage to {enemy.Name}.");
-        }
+        int poisonRandomizer = Random.Shared.Next(6);       //det är 1/6 chans att bli förgiftad
 
-        if (enemy.Name == "The evil witch Freya")
+        if (enemy.Name == "The evil witch Freya" && poisonRandomizer == 0)
         {
-            damage = Random.Shared.Next(5, 16);
-            poisonRandomizer = Random.Shared.Next(6);       //det är 1/6 chans att bli förgiftad
-            hitRandomizer = 3;      //gör så att Freya aldrig kan missa även om spelaren gjorde det
-
-            if (poisonRandomizer == 0)
-            {
-                poisoned = poisoned + 4;        //poisoned lagrar hur många rundor till man ska vara förgiftad i, d.v.s. antalet rundor av förgiftning man har kvar plus 4
-                Console.WriteLine("You have been poisoned.");
-            }
+            poisoned += 4;        //poisoned lagrar hur många rundor till man ska vara förgiftad i, d.v.s. antalet rundor av förgiftning man har kvar plus 4
+            Console.WriteLine("You have been poisoned.");
         }
-        else if (enemy.Name == "The huge tarantula")
+        else if (enemy.Name == "The huge tarantula" && poisonRandomizer == 0)
         {
-            damage = Random.Shared.Next(1, 6) * 2;
-            poisonRandomizer = Random.Shared.Next(6);
-            hitRandomizer = Random.Shared.Next(4);      //det är 1/4 chans att spindeln missar
-
-            if (poisonRandomizer == 0)
-            {
-                poisoned = poisoned + 2;        //poisoned lagrar hur många rundor till man ska vara förgiftad i, d.v.s. antalet rundor av förgiftning man har kvar plus 2
-                Console.WriteLine("You have been poisoned.");
-            }
-        }
-        else
-        {
-            damage = Random.Shared.Next(1, 11);
-            hitRandomizer = Random.Shared.Next(4);      //det är 1/4 chans att zombien missar
+            poisoned += 2;        //poisoned lagrar hur många rundor till man ska vara förgiftad i, d.v.s. antalet rundor av förgiftning man har kvar plus 2
+            Console.WriteLine("You have been poisoned.");
         }
 
         if (poisoned > 0)       //poisoned lagrar antalet rundor man ska vara förgiftad i, om det är noll är man inte förgiftad
         {
             Console.WriteLine($"You take {poisoned} poison damage.");
-            damage = damage - poisoned;     //man tar mer skada om man ska vara förgiftad i många rundor för då är man "mer" förgiftad
+            player.HP -= poisoned;     //man tar mer skada om man ska vara förgiftad i många rundor för då är man "mer" förgiftad
             poisoned--;     //poisoned minskar med 1 varje runda så att man inte är förgiftad för evigt
         }
 
-        if (hitRandomizer == 0)     //gör så att motstådaren har en chans att missa
-        {
-            Console.WriteLine($"{enemy.Name}'s attack missed.");
-        }
-        else
-        {
-            player.HP -= damage;
-            Console.WriteLine($"{enemy.Name} deals {damage} damage to {player.Name}.");
-        }
+        enemy.Attack(enemy, player);
 
         Console.WriteLine("");
 
         player.HP = Math.Max(player.HP, 0);       //väljer det största talet av spelarens HP och 0, d.v.s. om HP är negativt blir den satt till 0
         enemy.HP = Math.Max(enemy.HP, 0);
 
-        Console.WriteLine($"{player.Name} {player.HP} HP - {enemy.HP} HP {enemy.Name}");
+        Console.WriteLine($"{player.Name}: {player.HP} HP - {enemy.Name}: {enemy.HP} HP");
 
         Console.WriteLine("");
     }
