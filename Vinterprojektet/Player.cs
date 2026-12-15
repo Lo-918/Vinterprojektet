@@ -2,8 +2,6 @@ class Player : Character
 {
     public string Location;
 
-    public int damage;
-
     public Player()
     {
         HP = 100;
