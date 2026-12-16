@@ -1,4 +1,4 @@
-class Witch : Character
+class Witch : Enemy
 {
     public Witch()
     {
@@ -6,6 +6,7 @@ class Witch : Character
         Name = "The evil witch Freya";
         MinDamage = 5;
         MaxDamage = 16;
-        Chance = 0;
+        Chance = 0;     //0 gör att häxan inte kan missa
+        poisonStrength = 4;
     }
 }

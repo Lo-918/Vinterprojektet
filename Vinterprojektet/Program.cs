@@ -10,7 +10,9 @@ while (gameRunning)      //hela spelet är i while loopen eftersom det ska kunna
 
     List<string> locations = ["witchhut", "graveyard", "forest"];
 
-    player.Location = locations[Random.Shared.Next(locations.Count)];
+    // player.Location = locations[Random.Shared.Next(locations.Count)];
+
+    player.Location = "store";
 
     if (player.Location == "witchhut")
     {
@@ -27,6 +29,10 @@ while (gameRunning)      //hela spelet är i while loopen eftersom det ska kunna
         Spider spider = new();
         Fight(player, spider);
     }
+    else if (player.Location == "store")
+    {
+        Store();
+    }
 
     Console.WriteLine("Press R to restart. Press any other key to end.");
 
@@ -42,7 +48,7 @@ while (gameRunning)      //hela spelet är i while loopen eftersom det ska kunna
     Console.WriteLine("");
 }
 
-static void Fight(Player player, Character enemy)
+static void Fight(Player player, Enemy enemy)
 {
     Console.WriteLine($"Get ready for the battle of the ages: {player.Name} vs {enemy.Name}");
 
@@ -80,68 +86,55 @@ static void Fight(Player player, Character enemy)
 static void Store()
 {
     int money = Random.Shared.Next(1, 5) * 50;
-    string buyItem = "";        //lagrar 1, 2 eller 3, vilket talar om vilken låda spelaren vill köpa
+    int buyItem;        //lagrar 1, 2 eller 3, vilket talar om vilken låda spelaren vill köpa
     int buyNumber;      //lagrar hur många av lådan spelaren vill köpa
-    int cost = 0;       //lagrar den totala kostnaden för det spelaren vill köpa
-                        //cost är noll för att if-satsen som kollar om cost är större än money klagar om cost inte är satt till ett värde
+    int cost;       //lagrar den totala kostnaden för det spelaren vill köpa
+                    //cost är noll för att if-satsen som kollar om cost är större än money klagar om cost inte är satt till ett värde
 
     while (money > 0)
     {
-        Console.WriteLine($"Du har {money} kronor.");
-        Console.WriteLine("Vad vill du köpa?");
-        Console.WriteLine("1. En grön låda   --   10 kronor");
-        Console.WriteLine("2. En röd låda   --   70 kronor");
-        Console.WriteLine("3. En lila låda   --   200 kronor");
+        buyItem = 0;
+        cost = 0;
 
-        while (buyItem != "1" && buyItem != "2" && buyItem != "3")      //låter inte spelaren gå vidare förräns hen har valt 1, 2 eller 3
+        Console.WriteLine($"You have {money} coins.\nWhat do you want to buy?");
+        Console.WriteLine("1. A green box   --   10 coins");
+        Console.WriteLine("2. A red box   --   70 coins");
+        Console.WriteLine("3. A purple box   --   200 coins");
+
+        while (buyItem != 1 && buyItem != 2 && buyItem != 3)      //låter inte spelaren gå vidare förräns hen har valt 1, 2 eller 3
         {
             Console.WriteLine("");
-            Console.WriteLine("Välj en låda genom att skriva 1, 2 eller 3.");
-            buyItem = Console.ReadKey().KeyChar.ToString();
-            //ReadKey läser det första tecknet man skriver (inget enter krävs)
-            //KeyChar gör om det till ett tecken
-            //ToString gör om det till en string
+            Console.WriteLine("Select an item by pressing 1, 2 or 3, and then enter.");
+            int.TryParse(Console.ReadLine(), out buyItem);
         }
 
         Console.WriteLine("");
-        Console.WriteLine("Hur många lådor vill du köpa? Bekräfta genom att trycka enter.");
+        Console.WriteLine("How many boxes do you want to buy? Confirm by pressing enter.");
         int.TryParse(Console.ReadLine(), out buyNumber);
         //läser vad spelaren skriver (string) och omvandlar det till en int (som lagras i buyNumber) om det är ett tal
         //om det inte är ett tal sätts buyNumber till 0
 
-        while (buyNumber == 0)
+        while (buyNumber <= 0)
         {
-            Console.WriteLine("Ange hur många lådor du vill köpa genom att skriva ett positivt heltal och sedan trycka enter.");
+            Console.WriteLine("Please enter the number of boxes you want to buy by typing a positive integer. Confirm by pressing enter.");
             int.TryParse(Console.ReadLine(), out buyNumber);
         }
 
-        if (buyItem == "1")
-        {
+        if (buyItem == 1)
             cost = 10 * buyNumber;
-        }
-        else if (buyItem == "2")
-        {
+        else if (buyItem == 2)
             cost = 70 * buyNumber;
-        }
-        else if (buyItem == "3")
-        {
+        else if (buyItem == 3)
             cost = 200 * buyNumber;
-        }
 
         if (cost <= money)
-        {
-            money = money - cost;
-        }
+            money -= cost;
         else
-        {
-            Console.WriteLine("Du har inte råd med detta.");
-        }
-
-        buyItem = "";
+            Console.WriteLine("You don't have enough coins for that.");
     }
 
-    Console.WriteLine("Dina pengar tog slut.");
-    Console.WriteLine("Tryck enter för att avsluta.");
+    Console.WriteLine("You ran out of coins.");
+    Console.WriteLine("Press enter to exit the store.");
 
     Console.ReadLine();
 }

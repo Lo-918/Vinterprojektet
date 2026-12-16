@@ -1,4 +1,4 @@
-class Spider : Character
+class Spider : Enemy
 {
     public Spider()
     {
@@ -7,5 +7,6 @@ class Spider : Character
         MinDamage = 2;
         MaxDamage = 11;
         Chance = 4;
+        poisonStrength = 2;
     }
 }
